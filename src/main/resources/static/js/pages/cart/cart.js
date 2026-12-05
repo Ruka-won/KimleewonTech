@@ -1,5 +1,4 @@
 // 5. 장바구니 — GET /api/customer/carts/me, PATCH · DELETE /api/customer/carts/me/items/{cartItemId}
-//    상품 이미지 — GET /api/customer/products/{productId} (장바구니 응답에 imageUrl이 없어서 상품별로 조회)
 import {api} from '../../common/api.js';
 import {initLayout} from '../../common/layout.js';
 import {$, $$, busy, cid, emptyHtml, errorHtml, esc, go, productThumb, toast, won} from '../../common/ui.js';
@@ -8,19 +7,6 @@ if (initLayout({auth: true})) {
     const body = $('#cartBody');
     let items = [];
     let selected = null;
-    const images = new Map(); // productId → imageUrl (수량 변경으로 다시 불러와도 재요청하지 않도록 캐시)
-
-    // 이미지가 아직 없는 상품만 병렬로 조회. 실패해도 이름 타일로 표시되니 무시
-    async function loadImages() {
-        const ids = [...new Set(items.map((i) => i.productId))].filter((id) => !images.has(id) && !items.find((i) => i.productId === id)?.imageUrl);
-        await Promise.all(ids.map(async (id) => {
-            try {
-                images.set(id, (await api.product(id))?.imageUrl || null);
-            } catch {
-                images.set(id, null);
-            }
-        }));
-    }
 
     async function load() {
         try {
@@ -28,10 +14,7 @@ if (initLayout({auth: true})) {
             items = data?.cartItems || [];
             const buyable = items.filter((i) => !i.soldOut).map(cid);
             selected = selected ? new Set([...selected].filter((id) => buyable.includes(id))) : new Set(buyable);
-            render();                       // 먼저 이름 타일로 바로 그리고
-            const before = images.size;
-            await loadImages();             // 이미지를 받아오면
-            if (images.size !== before) render(); // 한 번 더 그림
+            render();
         } catch (err) {
             body.innerHTML = errorHtml(err);
         }
@@ -100,7 +83,7 @@ if (initLayout({auth: true})) {
       <a class="cr-thumb" href="/products/${i.productId}" aria-label="${esc(i.productName)} 상세 보기">${productThumb({
         productId: i.productId,
         name: i.productName,
-        imageUrl: i.imageUrl ?? images.get(i.productId)
+        imageUrl: i.imageUrl
     }, 'sm')}</a>
       <div class="cr-name"><a href="/products/${i.productId}">${esc(i.productName)}</a>${i.soldOut ? ' <span class="badge gray">품절</span>' : ''}<div class="muted small">${won(i.price)}</div></div>
       <div class="stepper sm"><button data-d="-1" ${i.quantity <= 1 ? 'disabled' : ''}>−</button><input value="${i.quantity}" readonly><button data-d="1">+</button></div>
