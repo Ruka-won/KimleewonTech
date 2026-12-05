@@ -80,7 +80,7 @@ if (initLayout({auth: true})) {
     const row = (i) => `
     <div class="cart-row ${i.soldOut ? 'off' : ''}" data-id="${cid(i)}">
       <input type="checkbox" class="sel" ${selected.has(cid(i)) ? 'checked' : ''} ${i.soldOut ? 'disabled' : ''}>
-      <a class="cr-thumb" href="/products/${i.productId}" aria-label="${esc(i.productName)} 상세 보기">${productThumb({
+      <a class="cr-thumb" href="/products/${i.productId}">${productThumb({
         productId: i.productId,
         name: i.productName,
         imageUrl: i.imageUrl
