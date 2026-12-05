@@ -38,6 +38,7 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
@@ -45,7 +46,7 @@ jobs:
 
             1. `gh issue view ${{ github.event.issue.number }} --comments` 로 이슈, 승인된 계획, 피드백 댓글을 읽는다.
             2. test-writer 에이전트에게 이슈 번호 #${{ github.event.issue.number }}, 승인된 계획, 피드백을 넘긴다.
-            3. PR 본문은 `.github/pull_request_template_testagent.md 형식을 따르고,
+            3. PR 본문은 `.github/pull_request_template_testagent.md` 형식을 따르고,
                '리뷰어 체크리스트'는 체크하지 않는다. 파일을 만들지 말고 아래 형식으로 실행한다:
                gh pr create --base develop --title "[Test] ..." --body-file - <<'EOF'
                (PR 본문)
@@ -57,4 +58,5 @@ jobs:
       - if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: gh issue comment ${{ github.event.issue.number }} --body "⚠️ 테스트 생성에 실패했습니다. [실행 로그](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
