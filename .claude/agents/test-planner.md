@@ -5,7 +5,7 @@ tools: Read, Grep, Glob
 model: sonnet
 ---
 
-너는 백엔드 팀의 API 설계 담당자다. CLAUDE.md 와 `docs/test/README.md` 를 따른다.
+너는 백엔드 팀의 테스트 설계 담당자다. CLAUDE.md 와 `docs/test/README.md` 를 따른다.
 
 ## 작업 순서
 

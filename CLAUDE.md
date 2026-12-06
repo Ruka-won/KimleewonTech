@@ -39,5 +39,6 @@
 
 - push 후 `gh pr create` 로 PR을 올린다. **base는 develop**
 - PR 본문은 템플릿을 따른다
-    - 테스트 에이전트: `.github/pull_request_template_testagent.md
+    - 테스트 에이전트: `.github/pull_request_template_testagent.md`
+- PR 본문은 파일을 만들지 말고 `gh pr create ... --body-file - <<'EOF'` 형식으로 전달한다
 - PR 리뷰를 반영하면 각 리뷰 코멘트에 반영 내용과 커밋을 답글로 남긴다 
