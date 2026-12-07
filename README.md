@@ -21,7 +21,8 @@
 6. [주문 · 결제 상태 흐름](#주문--결제-상태-흐름)
 7. [핵심 기술적 의사결정](#핵심-기술적-의사결정)
 8. [실행 방법](#실행-방법)
-9. [문서](#문서)
+9. [AI Agent 활용](#AI-Agent-활용)
+10. [문서](#문서)
     - [ADR](./docs/adr/README.md) · [트러블슈팅](./docs/troubleshooting/README.md) · [API 명세](./docs/api-spec/README.md) · [테이블 명세](./docs/table-spec/table-spec.md)
     - [컨벤션](./docs/convention/README.md) · [비즈니스 플로우](./docs/business-flow/README.md) · [시퀀스](./docs/sequence/README.md) · [아키텍처](./docs/architecture/README.md) · [테스트](./docs/test/README.md)
 
@@ -36,24 +37,24 @@ KimleewonTech는 컴퓨터 용품을 판매하는 온라인 쇼핑몰입니다.
 
 ## 팀원 소개
 
-| 성명 | 담당 도메인 | 주요 업무 |
-|------|-------------|-----------|
-| [전영주](https://github.com/youngju0zoo)<br>(팀장) | 결제<br>관리자 | • 관리자 엔티티 · 임명/해제 · 회원 삭제 API<br>• 결제 도메인 (엔티티 · 상태 · 서비스)<br>• PortOne 결제 조회 · 취소 연동<br>• 관리자 회원 목록 · 주문 목록 · 매출 대시보드<br>• 앱 시작 시 첫 SUPER 관리자 시드<br>• 서버 시간 UTC 통일 · 날짜 검색 · 매출 집계 KST 하루 기준 보정 |
-| [전주한](https://github.com/gproject25) | 공통<br>인프라<br>인증/인가 | • 예외 처리 · 공통 응답<br>• JWT 인증 필터 · Spring Security URL별 권한<br>• 바인딩 · 파일 크기 에러 핸들러 · 공통 PageResponse · BaseEntity 감사 필드<br>• 상품 목록 · 상세 조회 API<br>• 관리자 상품 삭제 · 관리자 주문 상세 조회 API<br>• 주문 만료 시 결제 상태 처리<br>• Docker · GitHub Actions CI · AWS 배포<br>• S3 + CloudFront 상품 이미지 업로드<br>• 프론트엔드 · 결제 화면 연동 |
-| [원주호](https://github.com/Ruka-won) | 회원<br>인증<br>결제 확인 | • 회원 엔티티 · 레포지토리<br>• 회원가입 (입력값 검증 · 이메일 중복 검사 · 비밀번호 암호화) · 로그인 API<br>• 내 정보 조회 · 변경 API<br>• 회원 탈퇴 (Facade: 비밀번호 · 관리자 여부 · 진행 중 주문 검사)<br>• 관리자 회원 목록 · 삭제용 공용 메서드<br>• 결제 완료 확인 API (Facade, 조건부 UPDATE로 중복 처리 방지)<br>• 서비스 단위 테스트 |
-| [손현식](https://github.com/a01090462896-web)<br>(발표) | 관리자 상품<br>결제 웹훅 | • 관리자 상품 등록 · 수정 · 재고 변경 · 상태 변경 · 목록 조회 API<br>• 재고에 따른 자동 품절 · 판매 재개<br>• 상품 상태 변경 동시성 개선<br>• 주문용 상품 스냅샷 조회 · 재고 차감<br>• 상품 · 웹훅 이벤트 엔티티, 상품 · 관리자 엔티티 연관관계<br>• PortOne 웹훅 수신 (서명 검증 · 중복 웹훅 방지 · 웹훅 이벤트 기록) · 결제 완료 처리 |
-| [이건명](https://github.com/Leegunmyeong) | 장바구니<br>환불 | • 장바구니 · 장바구니 항목 · 환불 이력 엔티티<br>• 장바구니 조회 · 담기 · 수량 변경 · 항목 삭제 API<br>• 재고 초과 · 품절 기준 검증 (담기 · 조회 기준 통일, 수량 비교 오버플로우 방지)<br>• 장바구니 비우기 공용 메서드 (회원 탈퇴 · 관리자 회원 삭제 · 상품 판매중지 · 삭제 시 사용)<br>• 환불 API (PortOne 취소 → 주문 환불 · 재고 복구 · 결제 REFUNDED) |
-| [김다은](https://github.com/euneuneun) | 주문 | • 주문 · 주문 항목 엔티티<br>• 주문 생성 (PortOne 결제 ID 발급) · 상세 · 목록 조회 (상품 이미지 포함) · 배송지 변경 · 취소 API<br>• 결제대기 주문 자동 만료 스케줄러<br>• 관리자 주문 상태 단계별 변경<br>• 진행 중 주문 확인 (회원 탈퇴 · 관리자 회원 삭제용)<br>• 회원별 주문 수 · 결제 금액 집계<br>• GitHub 템플릿 · README |
+| 성명                                                 | 담당 도메인             | 주요 업무                                                                                                                                                                                                                                                                                               |
+|----------------------------------------------------|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [전영주](https://github.com/youngju0zoo)<br>(팀장)      | 결제<br>관리자          | • 관리자 엔티티 · 임명/해제 · 회원 삭제 API<br>• 결제 도메인 (엔티티 · 상태 · 서비스)<br>• PortOne 결제 조회 · 취소 연동<br>• 관리자 회원 목록 · 주문 목록 · 매출 대시보드<br>• 앱 시작 시 첫 SUPER 관리자 시드<br>• 서버 시간 UTC 통일 · 날짜 검색 · 매출 집계 KST 하루 기준 보정                                                                                                    |
+| [전주한](https://github.com/gproject25)               | 공통<br>인프라<br>인증/인가 | • 예외 처리 · 공통 응답<br>• JWT 인증 필터 · Spring Security URL별 권한<br>• 바인딩 · 파일 크기 에러 핸들러 · 공통 PageResponse · BaseEntity 감사 필드<br>• 상품 목록 · 상세 조회 API<br>• 관리자 상품 삭제 · 관리자 주문 상세 조회 API<br>• 주문 만료 시 결제 상태 처리<br>• Docker · GitHub Actions CI · AWS 배포<br>• S3 + CloudFront 상품 이미지 업로드<br>• 프론트엔드 · 결제 화면 연동 |
+| [원주호](https://github.com/Ruka-won)                 | 회원<br>인증<br>결제 확인  | • 회원 엔티티 · 레포지토리<br>• 회원가입 (입력값 검증 · 이메일 중복 검사 · 비밀번호 암호화) · 로그인 API<br>• 내 정보 조회 · 변경 API<br>• 회원 탈퇴 (Facade: 비밀번호 · 관리자 여부 · 진행 중 주문 검사)<br>• 관리자 회원 목록 · 삭제용 공용 메서드<br>• 결제 완료 확인 API (Facade, 조건부 UPDATE로 중복 처리 방지)<br>• 서비스 단위 테스트                                                             |
+| [손현식](https://github.com/a01090462896-web)<br>(발표) | 관리자 상품<br>결제 웹훅    | • 관리자 상품 등록 · 수정 · 재고 변경 · 상태 변경 · 목록 조회 API<br>• 재고에 따른 자동 품절 · 판매 재개<br>• 상품 상태 변경 동시성 개선<br>• 주문용 상품 스냅샷 조회 · 재고 차감<br>• 상품 · 웹훅 이벤트 엔티티, 상품 · 관리자 엔티티 연관관계<br>• PortOne 웹훅 수신 (서명 검증 · 중복 웹훅 방지 · 웹훅 이벤트 기록) · 결제 완료 처리                                                                         |
+| [이건명](https://github.com/Leegunmyeong)             | 장바구니<br>환불         | • 장바구니 · 장바구니 항목 · 환불 이력 엔티티<br>• 장바구니 조회 · 담기 · 수량 변경 · 항목 삭제 API<br>• 재고 초과 · 품절 기준 검증 (담기 · 조회 기준 통일, 수량 비교 오버플로우 방지)<br>• 장바구니 비우기 공용 메서드 (회원 탈퇴 · 관리자 회원 삭제 · 상품 판매중지 · 삭제 시 사용)<br>• 환불 API (PortOne 취소 → 주문 환불 · 재고 복구 · 결제 REFUNDED)                                                        |
+| [김다은](https://github.com/euneuneun)                | 주문                 | • 주문 · 주문 항목 엔티티<br>• 주문 생성 (PortOne 결제 ID 발급) · 상세 · 목록 조회 (상품 이미지 포함) · 배송지 변경 · 취소 API<br>• 결제대기 주문 자동 만료 스케줄러<br>• 관리자 주문 상태 단계별 변경<br>• 진행 중 주문 확인 (회원 탈퇴 · 관리자 회원 삭제용)<br>• 회원별 주문 수 · 결제 금액 집계<br>• GitHub 템플릿 · README                                                                      |
 
 ## 기술 스택
 
-| 구분     | 기술                                                                                                         |
+| 구분       | 기술                                                                                                           |
 |----------|--------------------------------------------------------------------------------------------------------------|
 | Backend  | Java 17, Spring Boot 4.2, Spring Security, Spring Data JPA, Bean Validation                                  |
 | Frontend | Thymeleaf, JavaScript                                                                                        |
 | Database | MySQL 8.4 (AWS RDS)                                                                                          |
 | Auth     | JWT (jjwt 0.12.6)                                                                                            |
-| Payment  | PortOne (server-sdk 0.24.0, 웹훅)                                                                            |
+| Payment  | PortOne (server-sdk 0.24.0, 웹훅)                                                                              |
 | Infra    | AWS (EC2 Auto Scaling, RDS, S3, CloudFront, Parameter Store, SSM), Docker, Docker Hub, GitHub Actions (OIDC) |
 | Test     | JUnit 5, Mockito                                                                                             |
 | Etc      | Lombok, Spring Actuator, Postman                                                                             |
@@ -106,29 +107,29 @@ stateDiagram-v2
     REFUND_REQUESTED --> PREPARING: PG 취소 실패 (원래 상태로)
 ```
 
-| 상황                         | 주문 상태                                              | 결제 상태   | 재고 |
-|------------------------------|--------------------------------------------------------|-------------|------|
-| 주문 생성                    | 결제대기 `PENDING_PAYMENT`                             | `READY`     | 차감 |
-| 결제 확인                    | 결제대기 → 주문완료 `ORDERED`                          | `PAID`      | -    |
-| 고객 취소 (결제 전)          | 결제대기 → 주문취소 `CANCELLED`                        | `CANCELLED` | 복구 |
-| 30분 동안 결제 안 함         | 결제대기 → 만료 `EXPIRED`                              | `CANCELLED` | 복구 |
-| 관리자 배송 처리 (한 단계씩) | 주문완료 → 상품준비중 → 배송준비중 → 배송중 → 배송완료 | `PAID`      | -    |
-| 환불 요청 (주문완료 · 상품준비중) | → 환불처리중 `REFUND_REQUESTED` (관리자 상태 변경 불가) | `PAID`      | -    |
-| PG 환불 성공                 | 환불처리중 → 환불완료 `REFUNDED`                       | `REFUNDED`  | 복구 |
-| PG 환불 실패                 | 환불처리중 → 원래 상태                                 | `PAID`      | -    |
+| 상황                   | 주문 상태                                     | 결제 상태       | 재고 |
+|----------------------|-------------------------------------------|-------------|----|
+| 주문 생성                | 결제대기 `PENDING_PAYMENT`                    | `READY`     | 차감 |
+| 결제 확인                | 결제대기 → 주문완료 `ORDERED`                     | `PAID`      | -  |
+| 고객 취소 (결제 전)         | 결제대기 → 주문취소 `CANCELLED`                   | `CANCELLED` | 복구 |
+| 30분 동안 결제 안 함        | 결제대기 → 만료 `EXPIRED`                       | `CANCELLED` | 복구 |
+| 관리자 배송 처리 (한 단계씩)    | 주문완료 → 상품준비중 → 배송준비중 → 배송중 → 배송완료         | `PAID`      | -  |
+| 환불 요청 (주문완료 · 상품준비중) | → 환불처리중 `REFUND_REQUESTED` (관리자 상태 변경 불가) | `PAID`      | -  |
+| PG 환불 성공             | 환불처리중 → 환불완료 `REFUNDED`                   | `REFUNDED`  | 복구 |
+| PG 환불 실패             | 환불처리중 → 원래 상태                             | `PAID`      | -  |
 
 상태별 가능한 동작은 [docs/business-flow](./docs/business-flow/README.md#주문-상태-전이), 단계별 요청
 흐름은 [docs/sequence](./docs/sequence/README.md)에 정리했습니다.
 
 ## 핵심 기술적 의사결정
 
-| #                                               | 질문                                      | 우리 선택                                                                                      |
-|-------------------------------------------------|-------------------------------------------|------------------------------------------------------------------------------------------------|
-| [001](./docs/adr/001-stock-deduction-timing.md) | 재고는 언제 차감할까?                     | 주문 생성 때 조건부 UPDATE로 차감, 결제 안 한 주문은 30분 뒤 스케줄러가 `EXPIRED` + 재고 복구  |
-| [002](./docs/adr/002-payment-confirmation.md)   | 결제 성공을 무엇으로 확정할까?            | 결제 확인 요청 · 웹훅은 신호일 뿐, PortOne 단건 조회로 `PAID` + 금액 일치 확인                 |
-| [003](./docs/adr/003-idempotent-processing.md)  | 중복 요청을 어떻게 한 번만 처리할까?      | 조건부 UPDATE (결제대기일 때만 주문완료) + `webhook_id` UNIQUE                                 |
-| [004](./docs/adr/004-post-approval-failure.md)  | 결제 승인 후 서버 처리가 실패하면?        | 바로 취소하지 않고 500 → 재시도 · 웹훅 재전송으로 회복, 만료되면 PortOne 결제 취소 (도전 과제) |
-| [005](./docs/adr/005-refund-order.md)           | 환불 시 PG 취소와 DB 갱신 중 무엇을 먼저? | PG 취소 먼저, 성공하면 DB                                                                      |
+| #                                               | 질문                          | 우리 선택                                                            |
+|-------------------------------------------------|-----------------------------|------------------------------------------------------------------|
+| [001](./docs/adr/001-stock-deduction-timing.md) | 재고는 언제 차감할까?                | 주문 생성 때 조건부 UPDATE로 차감, 결제 안 한 주문은 30분 뒤 스케줄러가 `EXPIRED` + 재고 복구 |
+| [002](./docs/adr/002-payment-confirmation.md)   | 결제 성공을 무엇으로 확정할까?           | 결제 확인 요청 · 웹훅은 신호일 뿐, PortOne 단건 조회로 `PAID` + 금액 일치 확인           |
+| [003](./docs/adr/003-idempotent-processing.md)  | 중복 요청을 어떻게 한 번만 처리할까?       | 조건부 UPDATE (결제대기일 때만 주문완료) + `webhook_id` UNIQUE                 |
+| [004](./docs/adr/004-post-approval-failure.md)  | 결제 승인 후 서버 처리가 실패하면?        | 바로 취소하지 않고 500 → 재시도 · 웹훅 재전송으로 회복, 만료되면 PortOne 결제 취소 (도전 과제)   |
+| [005](./docs/adr/005-refund-order.md)           | 환불 시 PG 취소와 DB 갱신 중 무엇을 먼저? | PG 취소 먼저, 성공하면 DB                                                |
 
 선택 이유와 대안은 [docs/adr](./docs/adr/README.md)에 정리했습니다.
 
@@ -169,7 +170,7 @@ docker compose up -d mysql
 
 ### 로컬 관리자 계정
 
-| 이메일            | 비밀번호    |
+| 이메일               | 비밀번호        |
 |-------------------|-------------|
 | `admin@admin.com` | `admin1234` |
 
@@ -189,6 +190,35 @@ docker compose up -d mysql
   않아서 그대로는 결제 확인이 동작하지 않습니다. 결제까지 확인하려면 환경 변수 (`PORTONE_API_SECRET` 등)로 값을 넣어 주세요.
 - **운영 프로필**: `SPRING_PROFILES_ACTIVE=prod`로 실행하면 AWS Parameter Store (`/kiwt/prod/`)에서 설정을 읽고 S3에 이미지를 올립니다. 로컬에서는 사용하지
   않습니다.
+
+## AI Agent 활용
+
+반복적인 테스트 코드 작성을 AI 에이전트(Claude Code)에 맡기고, 개발자는 무엇을 테스트할지 설계하고 검토하는 데 집중합니다.
+GitHub 이슈와 라벨만으로 **테스트 계획 → 사람 검토 → 테스트 작성 → 테스트 실행 → PR 생성**까지 자동으로 진행됩니다.
+
+저희는 에이전트를 도입하여 다음과 같은 성과를 얻었습니다:
+
+- **시간 단축**: Mock 설정, 예외 검증처럼 반복적인 테스트 작성을 에이전트가 담당
+- **엣지 케이스 검증**: 코드의 모든 분기를 분석해 사람이 놓치기 쉬운 경계값까지 계획
+- **버그 발견**: 계획 단계에서 테스트 작성 전에 버그 후보를 먼저 알려 줌
+
+| 테스트 대상                                  | 수동 작성    | AI 에이전트 (계획 + 작성·테스트)      | 단축       |
+|-----------------------------------------|----------|----------------------------|----------|
+| `OrderService.createOrder()`            | 약 20~30분 | 1m 39s + 3m 19s (약 5분)     | 약 75~83% |
+| `AdminDashboardService.findDashboard()` | 약 20~30분 | 1m 18s + 3m 30s (약 4분 48초) | 약 76~84% |
+| `WebhookService.processWebhook()`       | 약 20~30분 | 1m 27s + 3m 19s (약 4분 46초) | 약 76~84% |
+| `AdminProductService.deleteProduct()`   | 약 20~30분 | 1m 27s + 2m 31s (약 4분)     | 약 80~87% |
+
+> 수동 작성 시간은 팀원 체감 시간, 에이전트 시간은 GitHub Actions 실행 시간이며 계획 검토 · PR 리뷰 시간은 포함하지 않았습니다.
+
+<img src="docs/images/ai_compare_bar_graph.png" alt="compareGraph" width="100%" />
+
+### 동작 흐름
+
+<img src="docs/images/testagentflow.png" alt="testaiflow" width="100%" />
+
+> 사용 방법: 🧪 TEST 이슈 작성 → 계획 댓글 검토 후 `agent-test-approved` 라벨 추가 → 생성된 PR 리뷰
+> 테스트 작성 규칙: [`docs/test/README.md`](docs/test/README.md)
 
 ## 문서
 
