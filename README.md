@@ -20,8 +20,8 @@
 5. [아키텍처](#아키텍처)
 6. [주문 · 결제 상태 흐름](#주문--결제-상태-흐름)
 7. [핵심 기술적 의사결정](#핵심-기술적-의사결정)
-8. [실행 방법](#실행-방법)
-9. [AI Agent 활용](#AI-Agent-활용)
+8. [AI Agent 활용](#AI-Agent-활용)
+9. [실행 방법](#실행-방법)
 10. [문서](#문서)
     - [ADR](./docs/adr/README.md) · [트러블슈팅](./docs/troubleshooting/README.md) · [API 명세](./docs/api-spec/README.md) · [테이블 명세](./docs/table-spec/table-spec.md)
     - [컨벤션](./docs/convention/README.md) · [비즈니스 플로우](./docs/business-flow/README.md) · [시퀀스](./docs/sequence/README.md) · [아키텍처](./docs/architecture/README.md) · [테스트](./docs/test/README.md)
@@ -133,6 +133,35 @@ stateDiagram-v2
 
 선택 이유와 대안은 [docs/adr](./docs/adr/README.md)에 정리했습니다.
 
+## AI Agent 활용
+
+반복적인 테스트 코드 작성을 AI 에이전트(Claude Code)에 맡기고, 개발자는 무엇을 테스트할지 설계하고 검토하는 데 집중합니다.
+GitHub 이슈와 라벨만으로 **테스트 계획 → 사람 검토 → 테스트 작성 → 테스트 실행 → PR 생성**까지 자동으로 진행됩니다.
+
+저희는 에이전트를 도입하여 다음과 같은 성과를 얻었습니다:
+
+- **시간 단축**: Mock 설정, 예외 검증처럼 반복적인 테스트 작성을 에이전트가 담당
+- **엣지 케이스 검증**: 코드의 모든 분기를 분석해 사람이 놓치기 쉬운 경계값까지 계획
+- **버그 발견**: 계획 단계에서 테스트 작성 전에 버그 후보를 먼저 알려 줌
+
+| 테스트 대상                                  | 수동 작성    | AI 에이전트 (계획 + 작성·테스트)      | 단축       |
+|-----------------------------------------|----------|----------------------------|----------|
+| `OrderService.createOrder()`            | 약 20~30분 | 1m 39s + 3m 19s (약 5분)     | 약 75~83% |
+| `AdminDashboardService.findDashboard()` | 약 20~30분 | 1m 18s + 3m 30s (약 4분 48초) | 약 76~84% |
+| `WebhookService.processWebhook()`       | 약 20~30분 | 1m 27s + 3m 19s (약 4분 46초) | 약 76~84% |
+| `AdminProductService.deleteProduct()`   | 약 20~30분 | 1m 27s + 2m 31s (약 4분)     | 약 80~87% |
+
+> 수동 작성 시간은 팀원 체감 시간, 에이전트 시간은 GitHub Actions 실행 시간이며 계획 검토 · PR 리뷰 시간은 포함하지 않았습니다.
+
+<img src="docs/images/ai_compare_bar_graph.png" alt="compareGraph" width="100%" />
+
+### 동작 흐름
+
+<img src="docs/images/testagentflow.png" alt="testaiflow" width="100%" />
+
+> 사용 방법: 🧪 TEST 이슈 작성 → 계획 댓글 검토 후 `agent-test-approved` 라벨 추가 → 생성된 PR 리뷰
+> 테스트 작성 규칙: [`docs/test/README.md`](docs/test/README.md)
+
 ## 실행 방법
 
 로컬에서는 Docker로 MySQL을 띄우고 Spring Boot 앱을 실행합니다.
@@ -190,35 +219,6 @@ docker compose up -d mysql
   않아서 그대로는 결제 확인이 동작하지 않습니다. 결제까지 확인하려면 환경 변수 (`PORTONE_API_SECRET` 등)로 값을 넣어 주세요.
 - **운영 프로필**: `SPRING_PROFILES_ACTIVE=prod`로 실행하면 AWS Parameter Store (`/kiwt/prod/`)에서 설정을 읽고 S3에 이미지를 올립니다. 로컬에서는 사용하지
   않습니다.
-
-## AI Agent 활용
-
-반복적인 테스트 코드 작성을 AI 에이전트(Claude Code)에 맡기고, 개발자는 무엇을 테스트할지 설계하고 검토하는 데 집중합니다.
-GitHub 이슈와 라벨만으로 **테스트 계획 → 사람 검토 → 테스트 작성 → 테스트 실행 → PR 생성**까지 자동으로 진행됩니다.
-
-저희는 에이전트를 도입하여 다음과 같은 성과를 얻었습니다:
-
-- **시간 단축**: Mock 설정, 예외 검증처럼 반복적인 테스트 작성을 에이전트가 담당
-- **엣지 케이스 검증**: 코드의 모든 분기를 분석해 사람이 놓치기 쉬운 경계값까지 계획
-- **버그 발견**: 계획 단계에서 테스트 작성 전에 버그 후보를 먼저 알려 줌
-
-| 테스트 대상                                  | 수동 작성    | AI 에이전트 (계획 + 작성·테스트)      | 단축       |
-|-----------------------------------------|----------|----------------------------|----------|
-| `OrderService.createOrder()`            | 약 20~30분 | 1m 39s + 3m 19s (약 5분)     | 약 75~83% |
-| `AdminDashboardService.findDashboard()` | 약 20~30분 | 1m 18s + 3m 30s (약 4분 48초) | 약 76~84% |
-| `WebhookService.processWebhook()`       | 약 20~30분 | 1m 27s + 3m 19s (약 4분 46초) | 약 76~84% |
-| `AdminProductService.deleteProduct()`   | 약 20~30분 | 1m 27s + 2m 31s (약 4분)     | 약 80~87% |
-
-> 수동 작성 시간은 팀원 체감 시간, 에이전트 시간은 GitHub Actions 실행 시간이며 계획 검토 · PR 리뷰 시간은 포함하지 않았습니다.
-
-<img src="docs/images/ai_compare_bar_graph.png" alt="compareGraph" width="100%" />
-
-### 동작 흐름
-
-<img src="docs/images/testagentflow.png" alt="testaiflow" width="100%" />
-
-> 사용 방법: 🧪 TEST 이슈 작성 → 계획 댓글 검토 후 `agent-test-approved` 라벨 추가 → 생성된 PR 리뷰
-> 테스트 작성 규칙: [`docs/test/README.md`](docs/test/README.md)
 
 ## 문서
 
