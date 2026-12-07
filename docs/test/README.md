@@ -28,6 +28,7 @@
 - `@DisplayName` 은 한글 "~하면 ~한다", BDDMockito(`given` / `then().should()`) 사용
 - 예외는 타입과 에러 코드까지 검증한다
 - record, setter 사용 X. `ReflectionTestUtils` 는 id, createdAt, updatedAt 에만
+- 시간은 UTC 기준으로 작성한다 (`LocalDateTime` 비교·고정값 포함)
 - 승인된 계획에 없는 케이스는 추가하지 않는다
 
 ## 케이스 표 형식
