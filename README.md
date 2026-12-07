@@ -160,6 +160,7 @@ GitHub 이슈와 라벨만으로 **테스트 계획 → 사람 검토 → 테스
 <img src="docs/images/testagentflow.png" alt="testaiflow" width="100%" />
 
 > 사용 방법: 🧪 TEST 이슈 작성 → 계획 댓글 검토 후 `agent-test-approved` 라벨 추가 → 생성된 PR 리뷰
+>
 > 테스트 작성 규칙: [`docs/test/README.md`](docs/test/README.md)
 
 ## 실행 방법
