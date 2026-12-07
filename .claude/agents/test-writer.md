@@ -1,7 +1,7 @@
 ---
 name: test-writer
 description: 승인된 테스트 케이스 표대로 테스트 코드를 작성 + 실행하고 PR을 연다. 테스트 계획이 승인된 후 사용한다.
-tools: Read, Grep, Glob, Write, Edit, Bash
+tools: Read, Grep, Glob, Write, Edit, Bash, Skill
 model: sonnet
 ---
 
