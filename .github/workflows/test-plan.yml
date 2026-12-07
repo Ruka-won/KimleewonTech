@@ -54,6 +54,15 @@ jobs:
             --max-turns 30
             --allowedTools "Agent,Read,Glob,Grep,Bash(gh issue view:*),Bash(gh issue comment:*)"
 
+      # 계획 단계 로그를 올려 두고, AI Test Write 가 받아서 PR 에 함께 커밋한다
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-log-issue-${{ github.event.issue.number }}-plan
+          path: logs/agent/*.log
+          if-no-files-found: ignore
+          retention-days: 30
+
       - if: failure()
         env:
           GH_TOKEN: ${{ github.token }}

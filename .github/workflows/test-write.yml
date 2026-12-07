@@ -16,6 +16,9 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
+      actions: read
+    env:
+      ISSUE: ${{ github.event.issue.number }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,6 +37,19 @@ jobs:
       - run: |
           git config user.name "claude-test-agent"
           git config user.email "claude-test-agent@users.noreply.github.com"
+
+      # 계획 단계 로그 가져오기 (AI Test Plan 이 올린 artifact)
+      - name: Download plan log
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=$(gh run list -R "$GITHUB_REPOSITORY" --workflow "AI Test Plan" --limit 30 \
+            --json databaseId,displayTitle,conclusion \
+            --jq "[.[] | select(.displayTitle == \"${{ github.event.issue.title }}\" and .conclusion == \"success\")][0].databaseId // empty")
+          if [ -n "$RUN_ID" ]; then
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n "agent-log-issue-$ISSUE-plan" -D /tmp/plan-log
+          fi
 
       - uses: anthropics/claude-code-action@v1
         env:
@@ -57,6 +73,34 @@ jobs:
           claude_args: |
             --max-turns 60
             --allowedTools "Agent,Read,Write,Edit,Glob,Grep,Bash(./gradlew:*),Bash(git:*),Bash(gh issue view:*),Bash(gh pr create:*)"
+
+      # 계획 + 작성 로그를 PR 브랜치에 커밋
+      - name: Attach agent log to PR
+        if: always()
+        run: |
+          BRANCH=$(git ls-remote --heads origin "refs/heads/test/$ISSUE-agent-*" | head -1 | sed 's#.*refs/heads/##')
+          if [ -z "$BRANCH" ]; then echo "PR 브랜치 없음 - 로그 첨부 생략"; exit 0; fi
+
+          mkdir -p /tmp/agent-log
+          cat /tmp/plan-log/*.log > /tmp/agent-log/plan.log 2>/dev/null || true
+          cat logs/agent/*.log    > /tmp/agent-log/write.log 2>/dev/null || true
+
+          git stash --include-untracked -q || true
+          git fetch -q origin "$BRANCH"
+          git checkout -q -B "$BRANCH" "origin/$BRANCH"
+
+          OUT="logs/agent/issue-$ISSUE.log"
+          mkdir -p logs/agent
+          {
+            echo "# 이슈 #$ISSUE 에이전트 작업 로그"
+            echo "## 계획 (test-planner)"; cat /tmp/agent-log/plan.log
+            echo ""
+            echo "## 작성 (test-writer)";  cat /tmp/agent-log/write.log
+          } > "$OUT"
+
+          git add -f "$OUT"
+          git commit -q -m "chore: 에이전트 작업 로그 추가 (#$ISSUE)" || { echo "변경 없음"; exit 0; }
+          git push -q origin "$BRANCH"
 
       - if: failure()
         env:
